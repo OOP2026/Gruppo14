@@ -1,91 +1,58 @@
 package implementazionedao;
+import dao.*;
+import database_connection.ConnessioneDB;
+import model.GiornoSettimana;
+import model.Lezione;
+import model.SpostamentoLezione;
+import model.Stato;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-
-import dao.SpostamentoLezioneDAO;
-import model.*;
-public class SpostamentoLezioneDAOImpl implements SpostamentoLezioneDAO {
-
-    private final Connection connection;
-    Docente d=new Docente("Anna","Neri","annaneri05@unina.it","Adjdn3432","Anna_neri5");
-    Insegnamento i=new Insegnamento("Algebra",LocalDate.of(2025,1,4),LocalDate.of(2027,1,5),d,45);
-    Aula a=new Aula("A7");
-    Responsabile r=new Responsabile("Marco","Verdi","marco_verdi05@unina.it","marcoverdi5","Asvf4857",i);
-    Lezione l=new Lezione(GiornoSettimana.MARTEDI,LocalTime.of(16,0),LocalTime.of(18, 0),i,a,r);
-    SpostamentoLezione spostamento=new SpostamentoLezione("W4533453",l,LocalTime.of(12,0),GiornoSettimana.GIOVEDI,LocalTime.of(14, 0));
-    public SpostamentoLezioneDAOImpl(Connection connection) {
-        this.connection = connection;
+@SuppressWarnings({"java:s107","all"})
+public class SpostamentoLezioneDAOImpl implements SpostamentoLezioniDAO{
+    private Connection conn;
+    public SpostamentoLezioneDAOImpl(){
+        conn=ConnessioneDB.connect();
     }
 
+    /**
+     * Recovers all rescheduling lessons with state IN_ATTESA
+     * @return spostamenti
+     */
     @Override
-    public boolean insert(SpostamentoLezione spostamento) throws SQLException {
-        String query = "INSERT INTO spostamento_lezione " +
-                       "(id_spostamento, id_lezione, nuovo_giorno, nuovo_orario_iniziale, nuovo_orario_fin, id_aula, stato) " +
-                       "VALUES (?, ?, ?, ?, ?, ?, ?)";
-
-        try (PreparedStatement stmt = connection.prepareStatement(query)) {
-            stmt.setString(1, spostamento.getIdSpost());
-            stmt.setString(2, spostamento.getLezione().getId());
-            stmt.setString(3, spostamento.getNuovoGiorno().name());
-            stmt.setObject(4,spostamento.getOrarioIniziale());
-            stmt.setObject(5,spostamento.getOrarioFinale());
-            stmt.setString(6, spostamento.getAula().getNomeAula());
-            stmt.setString(7, spostamento.getStato().name());
-
-            int rowsInserted = stmt.executeUpdate();
-            return rowsInserted > 0;
-        }
-    }
-
-    @Override
-    public Optional<SpostamentoLezione> getById(int idSpost) throws SQLException {
-        String query = "SELECT id_spostamento,id_lezione,nuovo_giorno,nuovo_orario_iniziale,nuovo_orario_fin,stato FROM spostamento_lezione WHERE id_spostamento = ?";
-        try (PreparedStatement stmt = connection.prepareStatement(query)) {
-            stmt.setInt(1, idSpost);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return Optional.of(mapResultSetToEntity(rs));
+    public List<SpostamentoLezione>leggiTuttiGliSpostamentiInAttesa(){
+        List<SpostamentoLezione>spostamenti=new ArrayList<>();
+        SpostamentoLezione s=null;
+        LezioniPostgresDAO lezioniDAO=new LezioniPostgresDAOImpl();
+        String sql="SELECT s.id_spostamento,s.orario_iniziale,s.orario_finale,s.giorno_proposto,s.stato,i.nome_insegnamento,l.id_lezione "+
+                "FROM spostamento_lezione AS s JOIN lezione l ON s.id_lezione=l.id_lezione JOIN insegnamento i ON l.id_insegnamento=i.id_insegnamento "+
+                "WHERE s.stato='IN_ATTESA'";
+        try(Connection conn= ConnessioneDB.connect();
+            PreparedStatement ps= conn.prepareStatement(sql);
+            ResultSet rs=ps.executeQuery()){
+            while(rs.next()){
+                int id_spost=rs.getInt("id_spostamento");
+                int id_lez=rs.getInt("id_lezione");
+                Lezione l=null;
+                if(!rs.wasNull()&&id_lez>0){
+                l=lezioniDAO.cercaPerId(id_lez);
                 }
+                LocalTime ora_iniziale=rs.getTime("orario_iniziale").toLocalTime();
+                LocalTime ora_finale=rs.getTime("orario_finale").toLocalTime();
+                GiornoSettimana giorno_prop=GiornoSettimana.valueOf(rs.getString("giorno_proposto").toUpperCase());
+                Stato stato= Stato.valueOf(rs.getString("stato").toUpperCase());
+                String nome_ins=rs.getString("nome_insegnamento");
+                s=new SpostamentoLezione(id_spost,l,ora_iniziale,giorno_prop,ora_finale);
+                spostamenti.add(s);
             }
+        }catch(SQLException e){
+            e.printStackTrace();
         }
-        return Optional.empty();
+        return spostamenti;
     }
-
-    @Override
-    public List<SpostamentoLezione> getAll() throws SQLException {
-        List<SpostamentoLezione> lista = new ArrayList<>();
-        String query = "SELECT id_spostamento,id_lezione,nuovo_giorno,nuovo_orario_iniziale,nuovo_orario_fin,stato FROM spostamento_lezione";
-
-        try (PreparedStatement stmt = connection.prepareStatement(query);
-             ResultSet rs = stmt.executeQuery()) {
-            while (rs.next()) {
-                lista.add(mapResultSetToEntity(rs));
-            }
-        }
-        return lista;
-    }
-    private SpostamentoLezione mapResultSetToEntity(ResultSet rs) throws SQLException{
-    	spostamento.setIdSpost(rs.getString("id_spostamento"));
-    	spostamento.getLezione().setId(rs.getString("id_lezione"));
-    	String giornoStr=rs.getString("nuovo_giorno");
-    	if(giornoStr!=null) {
-    		spostamento.setNuovoGiorno(GiornoSettimana.valueOf(giornoStr));
-    	}
-    	String statoStr = rs.getString("stato");
-        if (statoStr != null) {
-            spostamento.setStato(Stato.valueOf(statoStr));
-        }
-    	spostamento.setOraInizio(rs.getTimestamp("nuovo_orario_iniziale").toLocalDateTime().toLocalTime());
-        spostamento.setOraFine(rs.getTimestamp("nuovo_orario_fin").toLocalDateTime().toLocalTime());
-        spostamento.getAula().setNomeAula(rs.getString("id_aula"));
-        return spostamento;
-            
-        }
 }
