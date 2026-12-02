@@ -1,9 +1,13 @@
 package model;
+@SuppressWarnings({"s107","all"})
 /**
- * Classe enumerativa Stato, usata per elencare i vari stati di una richiesta
+ * Enumerative class Stato,used to list various states of a request:
+ * IN_ATTESA
+ * APPROVATA
+ * RIFIUTATA
  */
 public enum Stato {
-IN_ATTESA,
-APPROVATA,
-RIFIUTATA
+    IN_ATTESA,
+    APPROVATA,
+    RIFIUTATA
 }

@@ -1,9 +1,11 @@
 package model;
 /**
- * Classe enumerativa AnnoCorso, usata per elencare in formato di numeri romani, gli anni di corso in maniera tradizionale
+ * Enumerative class `AnnoCorso`, used to list years of university study in Roman numerals: I,II,II
  */
+
 public enum AnnoCorso {
-I,
-II,
-III
+    I,
+    II,
+    III
 }
+

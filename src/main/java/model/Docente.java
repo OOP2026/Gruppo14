@@ -1,40 +1,32 @@
 package model;
 import java.util.*;
-/**
- * Classe Docente(sottoclasse di Utente) definisce 2 riferimenti:
- * @param richiesteSpostamento che il docente effettua;
- * @param lezioni che il Docente tiene.
- */
+@SuppressWarnings({"java:S107","all"})
 public class Docente extends Utente {
-	
-
-	private List<SpostamentoLezione> richiesteSpostamento;
-	private List<Lezione> lezioni;                         
-    
-	/**
-     * Costruttore della classe Docente eredita dalla classe Utente
-     * @param nome
-     * @param cognome
-     * @param email
-     * @param password
-     * @param login
+    /**
+     * Class <b>{@code Docente}</b> subclass of <b>{@code Utente}</b>
      */
-    public Docente(String nome, String cognome, String email, String password, String login) {
-        super(nome, cognome, email, password, login);
+
+    private final List<SpostamentoLezione> richiesteSpostamento;
+    private final List<Lezione> lezioni;
+    private final List<Insegnamento>insegnamenti;
+
+    /**
+     * Constructor of class <b>{@code Docente}</b>
+     * @param nome:
+     * @param cognome:
+     * @param email:
+     * @param password:
+     * @param login:
+     */
+    public Docente(String nome, String cognome, String email, String login, String password) {
+        super(nome, cognome, email, login, password);
+        this.insegnamenti=new ArrayList<>();
         this.richiesteSpostamento = new ArrayList<>();
         this.lezioni = new ArrayList<>();
     }
     /**
-     * Metodo che restituisce l'orario scolastico da visualizzare
-     * @param o
-     * @return o
-     */
-    public Orario visualizzaOrario(Orario o) {
-        return o;
-    }
-    /**
-     * Aggiunge una richiesta di spostamento lezione (Relazione RICHIEDE)
-     * @param spostamento
+     * Add a request
+     * @param spostamento: an object of class Spostamento Lezione
      */
     public void richiedeSpostamento(SpostamentoLezione spostamento) {
         if (spostamento != null) {
@@ -43,8 +35,8 @@ public class Docente extends Utente {
     }
 
     /**
-     * Aggiunge una lezione tenuta dal docente (Relazione TIENE)
-     * @param lezione
+     * Add a lesson
+     * @param lezione: an object of class Lezione
      */
     public void addLezione(Lezione lezione) {
         if (lezione != null && !this.lezioni.contains(lezione)) {
@@ -52,21 +44,32 @@ public class Docente extends Utente {
         }
     }
     /**
-     * Restituisce le richieste di spostamento del docente
+     * Returns the requests
      * @return richiesteSpostamento
      */
     public List<SpostamentoLezione> getRichiesteSpostamento() {
         return richiesteSpostamento;
     }
     /**
-     * Restituisce le lezioni tenute dal docente
+     * Returns all the lessons
      * @return lezioni
      */
-	public List<Lezione> getLezioni() {
+    public List<Lezione> getLezioni() {
         return lezioni;
     }
     @Override
-   	public String toString() {
-   		return "Docente [richiesteSpostamento=" + richiesteSpostamento + ", lezioni=" + lezioni + "]";
-   	}
+    public String toString() {
+        return "Docente[nome: "+nome+" cognome: "+cognome+"]";
+    }
+    /**
+     * Allows to a teacher to add a course
+     * @param i
+     */
+    public void aggiungiInsegnamenti(Insegnamento i) {
+        if(i!=null && this.insegnamenti.contains(i)){
+            this.insegnamenti.add(i);
+            i.setDocente(this);
+        }
+    }
 }
+

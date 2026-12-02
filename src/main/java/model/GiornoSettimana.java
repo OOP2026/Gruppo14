@@ -1,11 +1,11 @@
 package model;
 /**
- * Classe enumerativa GiornoSettimana, usata per elencare i giorni attivi di lezione
+ * Enumerative class GiornoSettimana used to list the active days of lessons
  */
 public enum GiornoSettimana {
-	LUNEDI,
-	MARTEDI,
-	MERCOLEDI,
-	GIOVEDI,
-	VENERDI;
+    LUNEDI,
+    MARTEDI,
+    MERCOLEDI,
+    GIOVEDI,
+    VENERDI
 }
