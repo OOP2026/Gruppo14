@@ -1,98 +1,99 @@
 package gui;
-
 import javax.swing.*;
-
-import controller.Controller;
-
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
-import java.awt.GridBagConstraints;
-@SuppressWarnings("unused")
-public class LoginFrame extends JFrame {
-	/**
-	 * 
-	 */
-	private static final long serialVersionUID = 1L;
-	private JLabel labelEmail;
-    private JTextField txtEmail;
-    private JLabel labelPassword;
-    private JPasswordField txtPassword;
-    private JLabel labelLogin;
-    private JTextField txtLogin;
-    private JButton btnLogin;
-    private JPanel mainPanel;
-
-    
-	private transient Controller controller; // Riferimento al controller
+import java.awt.*;
+import controller.*;
+@SuppressWarnings({"java:s107","all"})
 /**
- * Costruttore della classe LoginFrame usato per visualizzare la finestra di autenticazione al sistema degli orari e lezioni
- * @param controller
+ * Class LoginFrame is the frame dedicated to the login
  */
-    
-	public LoginFrame(Controller controller) {
-        this.controller = controller;
-        mainPanel=new JPanel(new GridBagLayout());
-        setContentPane(mainPanel);
-        GridBagConstraints gbc=new GridBagConstraints();
+public class LoginFrame extends JFrame {
+    private JTextField txtEmail;
+    private JPasswordField txtPassword;
+    private JTextField txtLogin;
+    private JButton buttonLogin;
+    private Controller controller;
+    private JButton btnIndietro;
+    private GridBagConstraints gbc;
+    private JLabel labelEmail;
+    private JLabel labelPassword;
+    private JLabel labelLogin;
+    public LoginFrame(Controller controller){
+        this.controller=controller;
+        txtEmail=new JTextField(20);
+        txtPassword=new JPasswordField(20);
+        txtLogin=new JTextField(20);
+        buttonLogin=new JButton("Accedi");
+        btnIndietro=new JButton("Indietro");
+        labelEmail=new JLabel("Email");
+        labelPassword=new JLabel("Password");
+        labelLogin=new JLabel("Login");
+        buttonLogin.addActionListener(e-> {
+            String email=txtEmail.getText().trim();
+            String login=txtLogin.getText().trim();
+            String password=new String(txtPassword.getPassword());
+            if(email.isEmpty() || login.isEmpty() || password.isEmpty()){
+                JOptionPane.showMessageDialog(null,"Il campo non può essere vuoto","Errore",JOptionPane.ERROR_MESSAGE);
+            }
+            boolean loginRiuscito=controller.effettuaLogin(email,login,password);
+            if(loginRiuscito){
+                JOptionPane.showMessageDialog(LoginFrame.this,"Login effettuato con successo");
+                DashboardFrame dashFrame=new DashboardFrame(controller,email);
+                dashFrame.setVisible(true);
+                dispose();
+            }
+            else{
+                JOptionPane.showMessageDialog(LoginFrame.this,"Credenziali errate oppure utente non trovato","Errore!",JOptionPane.ERROR_MESSAGE);
+            }
+            }
+        );
+        btnIndietro.addActionListener(e->{
+            HomeFrame home=new HomeFrame(controller);
+            home.setVisible(true);
+            dispose();
+        });
+        String email=txtEmail.getText().trim();
+        String password=new String(txtPassword.getPassword()).trim();
+        String login=txtLogin.getText().trim();
+        controller.setEmail(email);
+        controller.setPassword(password);
+        controller.setLogin(login);
+        setLayout(new GridBagLayout());
+        gbc=new GridBagConstraints();
         gbc.insets=new Insets(5,5,5,5);
-        gbc.fill=GridBagConstraints.HORIZONTAL;
-        btnLogin=new JButton("Login");
-        labelEmail=new JLabel("Email:");
-        txtEmail=new JTextField(50);
-        labelPassword=new JLabel("Password:");
-        txtPassword=new JPasswordField(50);
-        labelLogin=new JLabel("Login(Username):");
-        txtLogin=new JTextField(50);
-        setTitle("Login Sistema Orari");
-        setSize(400, 300);
-        setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
-
-        /**
-         *  Listener del pulsante Login
-         */
-        btnLogin.addActionListener(e->{
-        	    String email = txtEmail.getText().trim();
-        	    String pass = new String(txtPassword.getPassword()).trim();
-        	    String login = txtLogin.getText().trim();
-
-        	    // Chiamata al Controller
-        	    if (controller.login(email, login, pass)) {
-        	        JOptionPane.showMessageDialog(LoginFrame.this, "Login effettuato con successo!");
-        	        
-        	        // Apri la dashboard principale e chiudi il login
-        	        new DashBoardFrame(controller).setVisible(true);
-        	        dispose();
-        	    } else {
-        	        JOptionPane.showMessageDialog(LoginFrame.this, "Credenziali errate!", "Errore", JOptionPane.ERROR_MESSAGE);
-        	    }
-        	});
-        /**
-         * GBC Serve a posizionare, in una griglia, le componenti GUI necessarie del sistema
-         */
         gbc.gridx=0;
         gbc.gridy=0;
-        mainPanel.add(labelEmail,gbc);
+        gbc.anchor=GridBagConstraints.LINE_END;
+        add(labelEmail,gbc);
         gbc.gridx=1;
         gbc.gridy=0;
-        mainPanel.add(txtEmail,gbc);
+        gbc.anchor=GridBagConstraints.LINE_END;
+        add(txtEmail,gbc);
         gbc.gridx=0;
         gbc.gridy=1;
-        mainPanel.add(labelLogin,gbc);
+        gbc.anchor=GridBagConstraints.LINE_END;
+        add(labelLogin,gbc);
         gbc.gridx=1;
         gbc.gridy=1;
-        mainPanel.add(txtLogin,gbc);
+        gbc.anchor=GridBagConstraints.LINE_END;
+        add(txtLogin,gbc);
         gbc.gridx=0;
         gbc.gridy=2;
-        mainPanel.add(labelPassword,gbc);
+        gbc.anchor=GridBagConstraints.LINE_END;
+        add(labelPassword,gbc);
         gbc.gridx=1;
         gbc.gridy=2;
-        mainPanel.add(txtPassword,gbc);
+        gbc.anchor=GridBagConstraints.LINE_END;
+        add(txtPassword,gbc);
         gbc.gridx=1;
         gbc.gridy=3;
-        mainPanel.add(btnLogin,gbc);
-        
+        gbc.anchor=GridBagConstraints.LINE_END;
+        add(buttonLogin,gbc);
+        gbc.gridx=1;
+        gbc.gridy=5;
+        gbc.anchor=GridBagConstraints.LINE_END;
+        add(btnIndietro,gbc);
+        setTitle("Schermata di login");
+        setSize(300,150);
+
     }
 }

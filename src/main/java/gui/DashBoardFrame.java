@@ -1,100 +1,79 @@
 package gui;
-
 import controller.Controller;
-import model.*;
-
 import java.awt.*;
 import javax.swing.*;
-
-public class DashBoardFrame extends JFrame {
-
-    /**
-	 * 
-	 */
-	private static final long serialVersionUID = 1L;
-	@SuppressWarnings("unused")
-	private transient Controller controller;
+import java.awt.event.*;
+@SuppressWarnings({"s107","all"})
 /**
- * Costruttore della classe DashBoardFrame che, come LoginFrame, estendono la loro superclasse JFrame contenente tutte le caratteristiche di una classe
- * come ridimensionamento,layout,ecc...
- * @param controller
+ * Class <b>DashboardFrame</b> used to show all section ({@code OrarioFrame},{@code SpostamentoLezioniFrame}
  */
-    @SuppressWarnings("unused")
-	public DashBoardFrame(Controller controller) {
-        this.controller = controller;
-        JButton btnGestisciLezioni = new JButton("Gestisci Lezioni");
-        JButton btnGestisciSpostamenti = new JButton("Gestisci Spostamenti");
-
-        // Apertura Gestione Lezioni
-        btnGestisciLezioni.addActionListener(e -> {
-            GestioneLezioniFrame fLezioni = new GestioneLezioniFrame(controller);
-            fLezioni.setVisible(true);
+public class DashboardFrame extends JFrame {
+    private JButton btnOrario;
+    private JButton btnSpostamenti;
+    private JButton btnResponsabile;
+    private JButton btnIndietro;
+    private Controller controller;
+    private GridBagConstraints gbc;
+    public DashboardFrame(Controller controller,String email){
+        this.controller=controller;
+        btnOrario=new JButton("Orario Lezioni");
+        btnOrario.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                OrarioFrame orarioFrame=new OrarioFrame(controller,email);
+                orarioFrame.setVisible(true);
+                dispose();
+            }
         });
-
-        // Apertura Gestione Spostamenti
-        btnGestisciSpostamenti.addActionListener(e -> {
-            GestioneSpostamentiFrame fSpostamenti = new GestioneSpostamentiFrame(controller);
-            fSpostamenti.setVisible(true);
+        btnSpostamenti=new JButton("Spostamento Lezioni");
+        btnSpostamenti.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                SpostamentoLezioniFrame spostamentoFrame=new SpostamentoLezioniFrame(controller,email);
+                spostamentoFrame.setVisible(true);
+                dispose();
+            }
         });
-
-        // Recupera l'utente attualmente autenticato
-        Utente utente = controller.getUtenteLoggato();
-
-        // Configurazioni base del Frame
-        setTitle("Dashboard - Sistema Gestione Orari");
-        setSize(500, 400);
-        setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
-        setLayout(new BorderLayout(10, 10));
-
-        // --- 1. INTESTAZIONE (Pannello Nord) ---
-        JPanel headerPanel = new JPanel();
-        headerPanel.setBackground(new Color(230, 230, 250));
-        JLabel lblBenvenuto = new JLabel("Benvenuto/a, " + utente.getNome() + " " + utente.getCognome());
-        lblBenvenuto.setFont(new Font("Arial", Font.BOLD, 16));
-        headerPanel.add(lblBenvenuto);
-        add(headerPanel, BorderLayout.NORTH);
-
-        // --- 2. MENU AZIONI (Pannello Centrale) ---
-        JPanel menuPanel = new JPanel();
-        menuPanel.setLayout(new GridLayout(0, 1, 10, 10)); // Layout verticale
-        menuPanel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
-
-        // Pulsante comune a tutti gli utenti
-        JButton btnVisualizzaOrario = new JButton("Visualizza Orario Lezioni");
-        btnVisualizzaOrario.addActionListener(e -> {
-        	new OrarioFrame(controller).setVisible(true);
-            JOptionPane.showMessageDialog(this, "Apertura orario in corso...");
-        });
-        menuPanel.add(btnVisualizzaOrario);
-
-        // --- 3. CONTROLLO RUOLI (Logica Dinamica) ---
-        if (utente instanceof Docente) {
-            JButton btnRichiediSpostamento = new JButton("Richiedi Spostamento Lezione");
-            btnRichiediSpostamento.addActionListener(e -> {
-            });
-            menuPanel.add(btnRichiediSpostamento);
-
-        } else if (utente instanceof Responsabile) {
-            JButton btnGestisciRichieste = new JButton("Gestisci Richieste Pendenti");
-            btnGestisciRichieste.addActionListener(e -> {
-            });
-            menuPanel.add(btnGestisciRichieste);
-        }
-
-        add(menuPanel, BorderLayout.CENTER);
-
-        // --- 4. PIÈ DI PAGINA / LOGOUT (Pannello Sud) ---
-        JPanel bottomPanel = new JPanel();
-        JButton btnLogout = new JButton("Logout");
-        btnLogout.addActionListener(e -> {
-            // Riapre il Login e chiude la Dashboard
-            new LoginFrame(controller).setVisible(true);
+        btnIndietro=new JButton("Indietro");
+        btnIndietro.addActionListener(e->{
+            LoginFrame logFrame=new LoginFrame(controller);
+            logFrame.setVisible(true);
             dispose();
         });
-        bottomPanel.add(btnLogout);
-        add(bottomPanel, BorderLayout.SOUTH);
-        menuPanel.add(btnGestisciLezioni);
-        menuPanel.add(btnGestisciSpostamenti);
+        setLayout(new GridBagLayout());
+        gbc=new GridBagConstraints();
+        gbc.gridx=0;
+        gbc.gridy=0;
+        gbc.anchor=GridBagConstraints.LINE_END;
+        add(btnOrario,gbc);
+        gbc.gridx=0;
+        gbc.gridy=1;
+        gbc.anchor=GridBagConstraints.LINE_END;
+        add(btnSpostamenti,gbc);
+        gbc.gridx=0;
+        gbc.gridy=5;
+        gbc.anchor=GridBagConstraints.LINE_END;
+        add(btnIndietro,gbc);
+        setTitle("Dashboard");
+        setSize(300,150);
+        inizializzaInterfaccia(email);
+    }
+
+    /**
+     * Method used to define the GUI based to logged user
+     * @param email
+     */
+    public void inizializzaInterfaccia(String email){
+        String ruolo=controller.getRuoloUtenteLoggato(email);
+        if(ruolo.equals("Studente")){
+            btnOrario.setVisible(true);
+            btnIndietro.setVisible(true);
+            btnSpostamenti.setVisible(true);
+        }
+        else if(ruolo.equals("Docente") || ruolo.equals("Responsabile")){
+            btnOrario.setVisible(true);
+            btnIndietro.setVisible(true);
+            btnSpostamenti.setVisible(true);
+        }
     }
 }

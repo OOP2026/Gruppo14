@@ -1,79 +1,74 @@
 package gui;
-
 import controller.Controller;
-import model.*;
 
-import java.awt.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-
+import javax.swing.table.TableCellRenderer;
+import java.awt.*;
+import java.awt.event.*;
+@SuppressWarnings({"java:s107","all"})
+/**
+ * is a frame containing a timetable with all lessons
+ */
 public class OrarioFrame extends JFrame {
+    private Controller controller;
+    private DefaultTableModel tableModel;
+    private JTable tabellaOrario;
+    private JButton btnIndietro;
 
     /**
-	 * 
-	 */
-	private static final long serialVersionUID = 1L;
-	@SuppressWarnings("unused")
-	private transient Controller controller;
-
-    @SuppressWarnings("unused")
-	public OrarioFrame(Controller controller) {
-        this.controller = controller;
-
-        setTitle("Orario Lezioni");
-        setSize(700, 400);
+     * Constructor of class OrarioFrame
+     * @param c
+     * @param email
+     */
+    public OrarioFrame(Controller c,String email){
+        controller=c;
+        setTitle("Gestione Orario - Lezioni");
+        setSize(600,400);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
-        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE); // Chiude solo questa finestra, non l'intera app
         setLayout(new BorderLayout());
-
-        // Intestazioni della tabella
-        String[] colonne = {"Materia", "Docente", "Giorno", "Ora Inizio", "Ora Fine", "Aula"};
-        
-        // Modello tabella non modificabile
-        DefaultTableModel tableModel = new DefaultTableModel(colonne, 0) {
+        String[]colonne={"Giorno","Ora iniziale","Ora finale","Materia","Docente","Aula"};
+        tableModel=new DefaultTableModel(colonne,0){
             @Override
-            public boolean isCellEditable(int row, int column) {
+            public boolean isCellEditable(int row,int column){
                 return false;
             }
         };
+        tabellaOrario=new JTable(tableModel);
+        btnIndietro=new JButton("Indietro");
+        btnIndietro.addActionListener(e->{
+            DashboardFrame dashFrame=new DashboardFrame(controller,email);
+            dashFrame.setVisible(true);
+            dispose();
+        });
+        JScrollPane scrollPane=new JScrollPane(tabellaOrario);
+        add(scrollPane,BorderLayout.CENTER);
+        add(btnIndietro,BorderLayout.SOUTH);
+        tableModel.setRowCount(0);
+        Object[][]datiDalDB=controller.getOrarioLezioni();
+        if(datiDalDB!=null){
+            for(Object[]riga:datiDalDB){
+                tableModel.addRow(riga);
+            }
+        }
+        adattaLarghezzaColonne(tabellaOrario);
+    }
 
-        // Recupera l'orario tramite il controller e popola le righe
-        // (Adatta i getter in base alla tua classe Orario / Lezione)
-        Utente u = controller.getUtenteLoggato();
-        if (u instanceof Studente studente) {
-            Orario orario = controller.getOrarioStudente(studente);
-            if (orario != null && orario.getLezioni() != null) {
-                for (Lezione l : orario.getLezioni()) {
-                    Object[] riga = {
-                        l.getInsegnamento().getNomeIns()+" "+l.getInsegnamento().getCFU()+" CFU",l.getDocente().getNome()+" "+
-                        l.getDocente().getCognome(),
-                        l.getGiorno(),
-                        l.getOraInizio(),
-                        l.getOraFine(),
-                        l.getAula().getNomeAula()
-                    };
-                    tableModel.addRow(riga);
-                }
+    /**
+     *Adapts the width of the columns
+     * @param table
+     */
+    public void adattaLarghezzaColonne(JTable table){
+        for(int column=0;column<table.getColumnCount();column++){
+            int preferredWidth=50;
+            for(int row=0;row<table.getRowCount();row++) {
+                TableCellRenderer cellRenderer = table.getCellRenderer(row, column);
+                Component c = table.prepareRenderer(cellRenderer, row, column);
+                preferredWidth = Math.max(preferredWidth, c.getPreferredSize().width + table.getIntercellSpacing().width);
+            }
+            table.getColumnModel().getColumn(column).setPreferredWidth(preferredWidth+10);
             }
         }
 
-        JTable tabellaOrario = new JTable(tableModel);
-        tabellaOrario.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-        tabellaOrario.getColumnModel().getColumn(0).setPreferredWidth(200);
-        tabellaOrario.getColumnModel().getColumn(1).setPreferredWidth(150);
-        tabellaOrario.getColumnModel().getColumn(2).setPreferredWidth(100);
-        tabellaOrario.getColumnModel().getColumn(3).setPreferredWidth(80);
-        tabellaOrario.getColumnModel().getColumn(4).setPreferredWidth(80);
-        tabellaOrario.getColumnModel().getColumn(5).setPreferredWidth(100);
-        JScrollPane scrollPane = new JScrollPane(tabellaOrario);
-        add(scrollPane, BorderLayout.CENTER);
-
-        // Bottone per chiudere la schermata e tornare alla Dashboard
-        JButton btnChiudi = new JButton("Torna alla Dashboard");
-        btnChiudi.addActionListener(e -> dispose());
-        
-        JPanel bottomPanel = new JPanel();
-        bottomPanel.add(btnChiudi);
-        add(bottomPanel, BorderLayout.SOUTH);
     }
-}
