@@ -1,6 +1,7 @@
 package controller;
 import dao.*;
 import implementazionedao.*;
+import model.Insegnamento;
 import model.Lezione;
 import model.SpostamentoLezione;
 import model.Utente;
@@ -160,4 +161,5 @@ public class Controller {
     public List<String>getNomiInsegnamenti(){
         return insegnamentoDAO.getTuttiINomi();
 }
+    public List<Insegnamento> getInsegnamenti(){return insegnamentoDAO.recuperaTuttiGliInsegnamenti();};
 }
