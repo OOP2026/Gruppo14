@@ -35,7 +35,7 @@ public class Controller {
         spostamentoDAO=new SpostamentoLezioneDAOImpl();
     }
 
-    public void setU(Utente u) {
+    public void setUtente(Utente u) {
         this.u = u;
     }
 
